@@ -5,128 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SEO Auditor: see what keeps a website out of Google</title>
     <meta name="description" content="Reads the pages of a website, tests every link, and shows what to fix first: titles, canonicals, sitemap, robots.txt, speed and accessibility.">
-    <meta name="theme-color" content="#E3E8ED">
+    <meta name="theme-color" content="#112A45">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23112A45'/%3E%3Cpath d='M9 13l5-8 6 3 4 5z' fill='%23fff'/%3E%3Cpath d='M6 15h21l-5 9-6 4-7-6z' fill='%2325B8D9'/%3E%3C/svg%3E">
+    <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="bootstrap-grid.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="is-home">
-    <section class="scene" id="scene">
-        <div class="sea" aria-hidden="true"></div>
-        <header class="top">
-            <a class="logo" href="./">
-                <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 13l6-9 7 3 5 6z" fill="#112A45"/><path d="M4 16h25l-6 9-7 5-8-7z" fill="#25B8D9"/></svg>
-                SEO Auditor
-            </a>
-            <a class="top-link" href="https://github.com/abinsubudev/seo-auditor">Code on GitHub</a>
-        </header>
-
-        <div class="berg" id="berg"></div>
-
-        <div class="scene-in">
-            <div class="above">
-                <div class="show-home">
-                    <h1 class="big">Look under your website</h1>
-                    <p class="lead">Type an address. This reads the pages, tests the links and shows what keeps the site out of Google.</p>
-                </div>
-                <div class="show-work" aria-live="polite">
-                    <p class="host" id="work-host"></p>
-                    <p class="big" id="work-step">Opening the site</p>
-                </div>
-                <div class="show-report">
-                    <p class="host" id="host"></p>
-                    <div class="score-line">
-                        <p class="score"><span id="score"></span><span class="score-of">out of 100</span></p>
-                        <h1 class="verdict" id="verdict"></h1>
-                    </div>
-                </div>
-            </div>
-
-            <div class="below">
-                <form class="ask show-home" id="ask">
-                    <div class="ask-row">
-                        <label class="hide" for="url">Website address</label>
-                        <input class="ask-url" id="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="example.com" required>
-                        <button class="btn-go" type="submit">Audit</button>
-                    </div>
-                    <p class="ask-problem" id="problem" role="alert"></p>
-                    <p class="under-text">Visitors see the titles, headings and pictures. Google also reads the canonicals, robots.txt, sitemap and links under the surface, and that is where a site usually gets lost.</p>
-                    <button class="btn-text" id="sample" type="button">See a finished report</button>
-                </form>
-                <div class="show-work">
-                    <div class="work-bar"><span class="work-fill" id="work-fill"></span></div>
-                    <p class="work-page" id="work-page"></p>
-                    <button class="btn-text" id="stop" type="button">Stop</button>
-                </div>
-                <div class="show-report">
-                    <h2 class="first-title" id="first-title">Fix these first</h2>
-                    <ol class="first" id="first"></ol>
-                    <p class="made" id="made"></p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <main class="report show-report">
-        <div class="sheet" id="issues">
-            <div class="sheet-head">
-                <h2 class="title">What to fix</h2>
-                <div class="actions">
-                    <button class="btn-line" id="again" type="button">Audit again</button>
-                    <button class="btn-line" id="new" type="button">Another site</button>
-                    <button class="btn-line" id="csv" type="button">Save as CSV</button>
-                    <button class="btn-line" id="print" type="button">Print</button>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-lg-3">
-                    <nav class="groups" id="groups" aria-label="Parts of the report"></nav>
-                </div>
-                <div class="col-lg-9">
-                    <div class="levels" id="levels" role="group" aria-label="Show"></div>
-                    <div class="issues" id="list"></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="sheet">
-            <div class="sheet-head">
-                <h2 class="title">Pages</h2>
-                <p class="note" id="pages-note"></p>
-            </div>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Pages">
-                <table class="pages">
-                    <thead><tr><th scope="col">Page</th><th scope="col">Problems</th><th scope="col" class="is-number">Words</th><th scope="col" class="is-number">Links</th><th scope="col" class="is-number">Answers in</th><th scope="col" class="is-number">Size</th></tr></thead>
-                    <tbody id="page-rows"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="deep">
-            <div class="deep-in">
-                <div class="row">
-                    <div class="col-lg-4">
-                        <h2 class="title">Lighthouse</h2>
-                        <p class="deep-text">Google’s own test loads one page in a real browser and times it. It takes about half a minute.</p>
-                        <form class="light" id="light">
-                            <label class="light-label" for="light-page">Page</label>
-                            <select class="light-page" id="light-page"></select>
-                            <div class="light-device" role="group" aria-label="Test as">
-                                <button class="device" type="button" data-phone="1" aria-pressed="true">Phone</button>
-                                <button class="device" type="button" data-phone="" aria-pressed="false">Computer</button>
-                            </div>
-                            <button class="btn-go" id="light-go" type="submit">Run Lighthouse</button>
-                        </form>
-                    </div>
-                    <div class="col-lg-8"><div class="light-result" id="light-result" aria-live="polite"></div></div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <dialog class="page-box" id="page-box" aria-labelledby="page-box-title"></dialog>
-
-    <script src="berg.js"></script>
-    <script src="app.js"></script>
+<body>
+    <div id="app"></div>
+    <div class="toast" id="toast" role="status"></div>
+    <noscript><p class="no-script">SEO Auditor needs JavaScript to show its reports.</p></noscript>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>
