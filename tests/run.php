@@ -58,10 +58,20 @@ same('old encoding', (new Page(new Response('https://a.in/', 'https://a.in/', 20
 same('empty page', (new Page(new Response('https://a.in/', 'https://a.in/', 200)))->title(), '');
 
 // Lighthouse
-$short = Lighthouse::shorten(['lighthouseVersion' => '12', 'categories' => ['performance' => ['score' => 0.456, 'auditRefs' => []], 'seo' => ['score' => 1, 'auditRefs' => [['id' => 'alt', 'weight' => 1]]]], 'audits' => ['largest-contentful-paint' => ['score' => 0.3, 'displayValue' => "4.1\u{a0}s"], 'alt' => ['score' => 0, 'title' => 'Images have no `alt`', 'scoreDisplayMode' => 'binary']]]);
+$short = Lighthouse::shorten(['lighthouseVersion' => '12', 'categories' => ['performance' => ['score' => 0.456, 'auditRefs' => []], 'seo' => ['score' => 1, 'auditRefs' => [['id' => 'alt', 'weight' => 1]]]], 'audits' => ['largest-contentful-paint' => ['score' => 0.3, 'displayValue' => "4.1\u{a0}s"], 'alt' => ['score' => 0, 'title' => 'Images have no `alt`', 'scoreDisplayMode' => 'binary', 'description' => 'Say what `alt` is for. [Learn more about alt](https://example.com/).', 'details' => ['items' => [['node' => ['snippet' => '<img src="a.jpg">']], ['url' => 'b.jpg']]]], 'other' => ['score' => 0, 'title' => 'Not in a group'], 'final-screenshot' => ['details' => ['data' => 'data:image/jpeg;base64,AA==']], 'screenshot-thumbnails' => ['details' => ['items' => [['timing' => 300, 'data' => 'data:image/jpeg;base64,AA=='], ['timing' => 600, 'data' => 'javascript:alert(1)']]]]]]);
 same('lighthouse score', $short['scores'][0], ['name' => 'Performance', 'score' => 46]);
-same('lighthouse number', $short['numbers'][0], ['name' => 'Main content shows', 'value' => '4.1 s', 'level' => 'poor']);
-same('lighthouse fix', $short['fixes'][0]['title'], 'Images have no alt');
+same('lighthouse number', $short['numbers'][0], ['name' => 'Main content shows', 'value' => '4.1 s', 'level' => 'poor', 'score' => 30]);
+same('lighthouse fix', $short['fixes'], [['title' => 'Images have no alt', 'about' => 'Say what alt is for.', 'group' => 'SEO', 'value' => '', 'places' => ['<img src="a.jpg">', 'b.jpg'], 'more' => 0]]);
+same('lighthouse picture', $short['picture'], 'data:image/jpeg;base64,AA==');
+same('lighthouse frames are only pictures', $short['frames'], [['at' => 300, 'picture' => 'data:image/jpeg;base64,AA==']]);
+if (!is_dir(__DIR__ . '/../node_modules/lighthouse')) {
+    try {
+        (new Lighthouse(['allow_local' => true, 'lighthouse' => '', 'pagespeed_key' => ''] + require __DIR__ . '/../config.php'))->run('http://127.0.0.1/', true);
+        same('lighthouse without setup', 'ran', 'asked for setup');
+    } catch (Problem $problem) {
+        same('lighthouse without setup', $problem->kind, 'setup');
+    }
+}
 
 // a real crawl of the two test sites
 $servers = [];
