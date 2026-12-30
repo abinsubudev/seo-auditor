@@ -33,6 +33,8 @@ async function* ask(body, signal) {
 }
 
 async function audit(url) {
+    // the page on GitHub hands the address to the real tool
+    if (DEMO?.live) return location.assign(`${DEMO.live}?url=${encodeURIComponent(url)}`);
     if (DEMO) return home('This is a demo without a server, so it can only show the finished report. To audit your own site, download the code and run it with PHP.', url);
     running?.abort();
     const control = (running = new AbortController());
@@ -213,8 +215,12 @@ addEventListener('keydown', (event) => {
     search.focus();
 });
 
+const asked = new URLSearchParams(location.search).get('url');
+if (asked && !DEMO) {
+    history.replaceState(null, '', location.pathname);
+    audit(asked);
 // a refresh opens the same report again
-if (location.hash && store.reports[0]) {
+} else if (location.hash && store.reports[0]) {
     report = store.reports[0];
     shell();
     draw();
