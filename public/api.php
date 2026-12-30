@@ -1,7 +1,7 @@
 <?php
 
 // POST {"do": "audit", "url": "example.com"}                     one JSON object per line while it works
-// POST {"do": "lighthouse", "url": "https://…", "phone": true}   one JSON object
+// POST {"do": "lighthouse", "url": "https://…", "phone": true}   one JSON object, with an optional "key" for PageSpeed
 
 require __DIR__ . '/../src/autoload.php';
 
@@ -37,12 +37,13 @@ $url = Url::fromInput(is_string($ask['url'] ?? null) ? $ask['url'] : '');
 try {
     if (!$url) throw new Problem('That doesn’t look like a web address. Try something like example.com.');
     if (($ask['do'] ?? '') === 'lighthouse') {
-        send(['type' => 'lighthouse', 'result' => (new Lighthouse($config))->run($url, (bool) ($ask['phone'] ?? true))]);
+        $key = is_string($ask['key'] ?? null) && preg_match('/^[\w-]{10,100}$/', $ask['key']) ? $ask['key'] : '';
+        send(['type' => 'lighthouse', 'result' => (new Lighthouse($config))->run($url, (bool) ($ask['phone'] ?? true), $key)]);
     } else {
         send(['type' => 'report', 'report' => (new Audit($config, send(...)))->run($url, (int) $config['max_pages'])]);
     }
 } catch (Problem $problem) {
-    send(['type' => 'problem', 'text' => $problem->getMessage()]);
+    send(['type' => 'problem', 'text' => $problem->getMessage(), 'kind' => $problem->kind]);
 } catch (Throwable $error) {
     error_log((string) $error);
     send(['type' => 'problem', 'text' => 'Something went wrong on the server. The details are in the PHP error log.']);
