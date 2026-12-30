@@ -33,6 +33,12 @@ final class Lighthouse
         return self::shorten($raw) + ['phone' => $phone, 'by' => $command ? 'Lighthouse on this computer' : 'PageSpeed Insights'];
     }
 
+    /** Whether it can run without a key from the visitor. */
+    public function ready(): bool
+    {
+        return $this->command() || $this->config['pagespeed_key'] !== '';
+    }
+
     /**
      * The path in config.php, or the copy that "npm install" puts next to this project.
      *
