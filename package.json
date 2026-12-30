@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "Only for Lighthouse. Everything else runs without it.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "dependencies": {
+    "lighthouse": "^13.9.1"
+  }
+}

@@ -18,11 +18,13 @@ return [
     // the tool to look around your network.
     'allow_local' => false,
 
-    // Lighthouse runs through Google's PageSpeed Insights, which needs a free key:
-    // https://developers.google.com/speed/docs/insights/v5/get-started
-    'pagespeed_key' => getenv('PAGESPEED_KEY') ?: '',
-
-    // Path to the lighthouse command, if you have it (npm install -g lighthouse).
-    // With it, Lighthouse runs on this computer and can also test local sites.
+    // Lighthouse needs one of these two. The Speed screen shows the same steps.
+    // 1. Run "npm install" in this folder. It then runs on this computer, without a key,
+    //    and can also test local sites. The path is only for a copy that is somewhere else.
     'lighthouse' => getenv('LIGHTHOUSE_PATH') ?: '',
+
+    // 2. A free PageSpeed Insights key, and Google runs it. Set it as PAGESPEED_KEY,
+    //    so it doesn't end up on GitHub with this file.
+    //    https://developers.google.com/speed/docs/insights/v5/get-started
+    'pagespeed_key' => getenv('PAGESPEED_KEY') ?: '',
 ];

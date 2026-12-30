@@ -1,6 +1,6 @@
 # SEO Auditor
 
-Type a web address and it reads the pages, tests every link and shows what to fix first. PHP and plain JavaScript, with no packages to install.
+Type a web address and it reads the pages, tests every link and shows what to fix first. PHP and plain JavaScript. The only package is Lighthouse, and it is optional.
 
 Demo with a finished report: https://abinsubudev.github.io/seo-auditor/
 
@@ -12,7 +12,7 @@ I built it after working on a finished website that had no pages in Google at al
 - **Issues**: every problem with the reason, the fix, code to copy and the exact places. When the same mistake repeats on every page, it says so once, because it is in the header or the theme. Mark problems as done while you work
 - **Pages**: a table you can sort and filter. Open a page to see how it looks in the search results
 - **Checks**: all 57 checks, passed and failed
-- **Speed**: Lighthouse, the slowest pages and the largest ones
+- **Speed**: Lighthouse with a screenshot, a filmstrip of the page loading, and what to improve, then the slowest and largest pages
 
 Export it as a spreadsheet, as JSON or as a printed copy for a client. Finished reports are kept in your own browser. There is a dark mode, and it works on a phone.
 
@@ -50,7 +50,16 @@ From the command line, which ends with 1 when there are errors, so it can stop a
 php bin/audit.php example.com --pages=20
 ```
 
-Settings are in `config.php`. Everything except Lighthouse works straight away. For Lighthouse, add a free [PageSpeed Insights key](https://developers.google.com/speed/docs/insights/v5/get-started), or give the path to the `lighthouse` command to run it on your own computer.
+On Windows, double-click `start.bat`. It finds PHP or XAMPP, sets up Lighthouse the first time if you have Node.js, and opens the page.
+
+Settings are in `config.php`.
+
+### Lighthouse
+
+Everything else works straight away. Lighthouse needs one of these:
+
+- **On your computer, without an account**: run `npm install` in this folder. You need Chrome and Node.js 22.19 or newer. This way can also test local sites.
+- **Through Google**: paste a free [PageSpeed Insights key](https://developers.google.com/speed/docs/insights/v5/get-started) on the Speed screen, or set it as `PAGESPEED_KEY` on a server.
 
 ## How the score works
 
