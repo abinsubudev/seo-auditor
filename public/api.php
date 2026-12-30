@@ -5,7 +5,7 @@
 
 require __DIR__ . '/../src/autoload.php';
 
-use SeoAuditor\{Audit, Lighthouse, Problem, Url};
+use SeoAuditor\{Audit, Lighthouse, Limit, Problem, Url};
 
 set_time_limit(300);
 ini_set('display_errors', '0');
@@ -36,10 +36,19 @@ $url = Url::fromInput(is_string($ask['url'] ?? null) ? $ask['url'] : '');
 
 try {
     if (!$url) throw new Problem('That doesn’t look like a web address. Try something like example.com.');
+    $each = $config['audits_per_hour'];
+    $limit = function () use ($each): void {
+        // behind a host's proxy the visitor is the first address in this header
+        if ($each > 0) (new Limit($each, $each * 6))->take(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'])[0]));
+    };
     if (($ask['do'] ?? '') === 'lighthouse') {
+        $here = new Lighthouse($config);
+        if ($each > 0 && !$here->ready()) throw new Problem('Lighthouse needs Chrome, which this free server is too small for. Google can test this page for you.', 'away');
+        $limit();
         $key = is_string($ask['key'] ?? null) && preg_match('/^[\w-]{10,100}$/', $ask['key']) ? $ask['key'] : '';
-        send(['type' => 'lighthouse', 'result' => (new Lighthouse($config))->run($url, (bool) ($ask['phone'] ?? true), $key)]);
+        send(['type' => 'lighthouse', 'result' => $here->run($url, (bool) ($ask['phone'] ?? true), $key)]);
     } else {
+        $limit();
         send(['type' => 'report', 'report' => (new Audit($config, send(...)))->run($url, (int) $config['max_pages'])]);
     }
 } catch (Problem $problem) {

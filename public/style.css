@@ -1884,6 +1884,11 @@ a.check-row:hover {
     to { transform: rotate(360deg); }
 }
 
+.light-away {
+    margin-top: 16px;
+    text-decoration: none;
+}
+
 .light-clock {
     flex: 0 0 48px;
     font-weight: 700;
