@@ -72,6 +72,7 @@ try {
     $good = (new Audit($config))->run('http://127.0.0.1:8191/', 20);
     same('the good site has no issues', array_column($good['issues'], 'id'), []);
     same('the good site gets 100', $good['score'], 100);
+    same('every check that ran is passed', count($good['passed']), count(Checks::ALL) - 1); // http to https needs a real domain
     same('the good site has 3 pages', count($good['pages']), 3);
 
     $bad = (new Audit($config))->run('http://127.0.0.1:8190/', 20);
@@ -79,6 +80,11 @@ try {
     sort($found);
     $wanted = ['alt-file', 'alt-missing', 'blocking', 'button-unnamed', 'canonical-elsewhere', 'data-broken', 'description-missing', 'description-same', 'field-unnamed', 'h1-many', 'heading-empty', 'heading-skip', 'image-broken', 'image-heavy', 'image-size', 'lang-missing', 'link-broken', 'link-broken-out', 'link-empty', 'link-local', 'link-redirect', 'link-unnamed', 'not-compressed', 'sitemap-elsewhere', 'sitemap-problem', 'title-default', 'title-long', 'title-same', 'zoom-off'];
     same('the bad site has exactly these', $found, $wanted);
+    same('every check is either an issue or passed', array_intersect($found, array_column($bad['passed'], 'id')), []);
+    same('nothing is reported that is not in the list', array_diff($found, array_keys(Checks::ALL)), []);
+    same('the ready-made code uses the right address', $bad['issues'][0]['code']['code'], '<link rel="canonical" href="http://127.0.0.1:8190/">');
+    same('fixing the first gives points', $bad['issues'][0]['gain'] > 0 && $bad['reach'] > $bad['score'], true);
+    same('pages Google is sent away from', count(array_filter($bad['pages'], fn($page) => $page['elsewhere'])), count($bad['pages']));
     same('the canonical comes first', $bad['issues'][0]['id'], 'canonical-elsewhere');
     same('it holds the score down', $bad['score'] <= 35, true);
     same('the limit is kept', count((new Audit($config))->run('http://127.0.0.1:8190/', 2)['pages']), 2);
