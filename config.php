@@ -18,6 +18,10 @@ return [
     // the tool to look around your network.
     'allow_local' => false,
 
+    // Audits one visitor can start in an hour, for a public server. 0 means no limit.
+    // Everyone together gets six times as many.
+    'audits_per_hour' => (int) getenv('AUDITS_PER_HOUR'),
+
     // Lighthouse needs one of these two. The Speed screen shows the same steps.
     // 1. Run "npm install" in this folder. It then runs on this computer, without a key,
     //    and can also test local sites. The path is only for a copy that is somewhere else.

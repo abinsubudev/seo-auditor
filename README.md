@@ -54,6 +54,10 @@ On Windows, double-click `start.bat`. It finds PHP or XAMPP, sets up Lighthouse 
 
 Settings are in `config.php`.
 
+### On a public server
+
+The `Dockerfile` and `render.yaml` put it on [Render](https://render.com), whose free plan is enough. There, each visitor gets 10 audits an hour (`AUDITS_PER_HOUR`), so nobody can use it to flood other websites.
+
 ### Lighthouse
 
 Everything else works straight away. Lighthouse needs one of these:
