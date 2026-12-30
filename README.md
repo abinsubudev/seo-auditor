@@ -2,7 +2,7 @@
 
 Type a web address and it reads the pages, tests every link and shows what to fix first. PHP and plain JavaScript. The only package is Lighthouse, and it is optional.
 
-Demo with a finished report: https://abinsubudev.github.io/seo-auditor/
+Try it: https://abinsubudev.github.io/seo-auditor/ (the free server sleeps when nobody uses it, so the first audit can take a minute to start)
 
 I built it after working on a finished website that had no pages in Google at all. Every page had a canonical tag that still pointed to an old address, so Google was being told the real site was somewhere else. Nothing on the screen looked wrong. This tool puts that kind of problem at the top.
 
