@@ -6,9 +6,17 @@ Demo with a finished report: https://abinsubudev.github.io/seo-auditor/
 
 I built it after working on a finished website that had no pages in Google at all. Every page had a canonical tag that still pointed to an old address, so Google was being told the real site was somewhere else. Nothing on the screen looked wrong. This tool puts that kind of problem at the top.
 
-## The iceberg
+## The report
 
-The report is drawn as an iceberg. Titles, headings and images are above the water, because visitors see them. Canonicals, indexing, links, speed and accessibility are below, where search engines look. Healthy ice stays clean. As problems add up it turns blue, then grey, and cracks. Click a part to see its problems.
+- **Overview**: the score, what to fix first and how many points each fix is worth, how many pages Google can show, and what changed since the last audit
+- **Issues**: every problem with the reason, the fix, code to copy and the exact places. When the same mistake repeats on every page, it says so once, because it is in the header or the theme. Mark problems as done while you work
+- **Pages**: a table you can sort and filter. Open a page to see how it looks in the search results
+- **Checks**: all 57 checks, passed and failed
+- **Speed**: Lighthouse, the slowest pages and the largest ones
+
+Export it as a spreadsheet, as JSON or as a printed copy for a client. Finished reports are kept in your own browser. There is a dark mode, and it works on a phone.
+
+The iceberg on the overview is a map of the site. Titles, headings and images are above the water, because visitors see them. Canonicals, indexing, links, speed and accessibility are below, where search engines look. Healthy ice stays clean. As problems add up it turns blue, then grey, and cracks. Click a part to see its problems.
 
 The ice, the sky and the water are not photos. They are drawn by shaders in `art/`, and `art/render.py` turns them into pictures.
 
@@ -68,4 +76,4 @@ They start two small websites. One is clean and must come back with no problems 
 - Some sites turn robots away. Their links are left out instead of being called broken.
 - The score is mine, not Google's. The Lighthouse numbers are Google's.
 
-Fonts are Marcellus, Figtree and JetBrains Mono, under the SIL Open Font License (`public/fonts/OFL.txt`).
+Fonts are Figtree and JetBrains Mono, under the SIL Open Font License (`public/fonts/OFL.txt`).
