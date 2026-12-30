@@ -4,7 +4,7 @@
 
 require __DIR__ . '/../src/autoload.php';
 
-use SeoAuditor\{Audit, Checks, Guard, Lighthouse, Page, Problem, Response, Robots, Url};
+use SeoAuditor\{Audit, Checks, Guard, Lighthouse, Limit, Page, Problem, Response, Robots, Url};
 
 $passed = 0;
 $failed = [];
@@ -72,6 +72,19 @@ if (!is_dir(__DIR__ . '/../node_modules/lighthouse')) {
         same('lighthouse without setup', $problem->kind, 'setup');
     }
 }
+
+// the limit on a public server
+$file = tempnam(sys_get_temp_dir(), 'limit');
+$tries = function (string $who, int $now) use ($file): string {
+    try {
+        (new Limit(2, 3, $file))->take($who, $now);
+        return 'ok';
+    } catch (Problem $problem) {
+        return strtok($problem->getMessage(), ' ');
+    }
+};
+same('limit', [$tries('a', 1000), $tries('a', 1001), $tries('a', 1002), $tries('b', 1003), $tries('c', 1004), $tries('a', 4700)], ['ok', 'ok', 'You', 'ok', 'Many', 'ok']);
+unlink($file);
 
 // a real crawl of the two test sites
 $servers = [];
