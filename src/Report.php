@@ -19,10 +19,12 @@ final class Report
     /** With one of these on every page, Google can't show the site, whatever the rest looks like. */
     private const STOPS = ['robots-all', 'noindex', 'canonical-elsewhere'];
 
-    /** @param list<array<string, mixed>> $issues  @return array<string, mixed> */
-    public static function make(Site $site, array $issues, int $seconds): array
+    /**
+     * @param list<array<string, mixed>> $issues
+     * @return array{score: int, groups: array<string, int>, stops: list<array<string, mixed>>}
+     */
+    private static function score(array $issues, int $total): array
     {
-        $total = max(1, count($site->pages));
         $groups = [];
         $sum = $weights = 0;
         foreach (self::GROUPS as $id => $group) {
@@ -30,17 +32,35 @@ final class Report
             foreach ($issues as $issue) {
                 if ($issue['group'] === $id) $score -= self::COST[$issue['level']] * (0.4 + 0.6 * min(1, $issue['pages'] / $total));
             }
-            $score = (int) round(max(0, $score));
-            $groups[] = ['id' => $id, 'name' => $group['name'], 'about' => $group['about'], 'score' => $score, 'issues' => count(array_filter($issues, fn($one) => $one['group'] === $id))];
-            $sum += $score * $group['weight'];
+            $groups[$id] = (int) round(max(0, $score));
+            $sum += $groups[$id] * $group['weight'];
             $weights += $group['weight'];
         }
-        $score = (int) round($sum / $weights);
         $stops = array_values(array_filter($issues, fn($one) => in_array($one['id'], self::STOPS, true) && $one['pages'] >= $total * 0.8));
-        if ($stops) $score = min($score, 35);
+        $score = (int) round($sum / $weights);
+        return ['score' => $stops ? min($score, 35) : $score, 'groups' => $groups, 'stops' => $stops];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $issues
+     * @param list<array{id: string, group: string, title: string}> $passed
+     * @return array<string, mixed>
+     */
+    public static function make(Site $site, array $issues, array $passed, int $seconds): array
+    {
+        $total = max(1, count($site->pages));
+        ['score' => $score, 'groups' => $scores, 'stops' => $stops] = self::score($issues, $total);
+        $groups = [];
+        foreach (self::GROUPS as $id => $group) {
+            $groups[] = ['id' => $id, 'name' => $group['name'], 'about' => $group['about'], 'score' => $scores[$id], 'issues' => count(array_filter($issues, fn($one) => $one['group'] === $id))];
+        }
+
+        // how many points come back when only this one is fixed
+        foreach ($issues as $key => $issue) $issues[$key]['gain'] = self::score(array_values(array_diff_key($issues, [$key => 0])), $total)['score'] - $score;
 
         $order = ['error' => 0, 'warning' => 1, 'tip' => 2];
-        usort($issues, fn($a, $b) => [!in_array($a, $stops, true), $order[$a['level']], -$a['pages']] <=> [!in_array($b, $stops, true), $order[$b['level']], -$b['pages']]);
+        $stopIds = array_column($stops, 'id');
+        usort($issues, fn($a, $b) => [!in_array($a['id'], $stopIds, true), $order[$a['level']], -$a['gain'], -$a['pages']] <=> [!in_array($b['id'], $stopIds, true), $order[$b['level']], -$b['gain'], -$b['pages']]);
 
         $counts = [];
         foreach ($issues as $issue) {
@@ -52,6 +72,9 @@ final class Report
             'description' => $page->description(),
             'canonical' => $page->canonicals[0]['href'] ?? null,
             'noindex' => $page->noindex(),
+            'blocked' => !$site->robots->allows($page->url),
+            // Google leaves a page out when it says the real one is somewhere else
+            'elsewhere' => $page->canonical() !== null && !Url::samePage($page->canonical(), $page->url),
             'words' => $page->words,
             'wait' => $page->response->wait,
             'size' => $page->response->size,
@@ -72,6 +95,9 @@ final class Report
             'stopped' => $stops ? $stops[0]['id'] : null,
             'groups' => $groups,
             'issues' => $issues,
+            'passed' => $passed,
+            // the score after the first three are fixed
+            'reach' => self::score(array_slice($issues, 3), $total)['score'],
             'pages' => $pages,
             'morePages' => $site->more,
             'untested' => $site->untested,

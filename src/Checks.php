@@ -10,6 +10,67 @@ final class Checks
 {
     private const DEV_HOST = '/^(?:localhost|127\.|10\.|192\.168\.)|\.(?:local|test|localhost|invalid|example)$|(?:^|\.)(?:staging|stage|dev|test|demo|beta)\./';
 
+    /** Every check, and what it means when nothing was found. */
+    public const ALL = [
+        'title-missing' => ['titles', 'Every page has a title'],
+        'title-default' => ['titles', 'Titles describe their page'],
+        'title-long' => ['titles', 'Titles fit in the results'],
+        'title-same' => ['titles', 'Every title is different'],
+        'title-many' => ['titles', 'One title on each page'],
+        'description-missing' => ['titles', 'Every page has a description'],
+        'description-same' => ['titles', 'Every description is different'],
+        'description-long' => ['titles', 'Descriptions fit in the results'],
+        'description-many' => ['titles', 'One description on each page'],
+        'h1-missing' => ['headings', 'Every page has a main heading'],
+        'h1-many' => ['headings', 'One main heading on each page'],
+        'heading-empty' => ['headings', 'No empty headings'],
+        'heading-skip' => ['headings', 'Heading levels are in order'],
+        'alt-missing' => ['images', 'Every image has alt text'],
+        'alt-file' => ['images', 'Alt texts are real words'],
+        'image-broken' => ['images', 'Every image loads'],
+        'image-size' => ['images', 'Images have a width and height'],
+        'link-broken' => ['links', 'Links inside the site work'],
+        'link-broken-out' => ['links', 'Links to other sites work'],
+        'link-local' => ['links', 'No links to a test address'],
+        'link-redirect' => ['links', 'Links go straight to the page'],
+        'link-social' => ['links', 'Social links open a profile'],
+        'link-empty' => ['links', 'Every link goes somewhere'],
+        'canonical-elsewhere' => ['canonical', 'Canonicals stay on this domain'],
+        'canonical-broken' => ['canonical', 'Canonicals open a working page'],
+        'canonical-many' => ['canonical', 'One canonical on each page'],
+        'canonical-empty' => ['canonical', 'No empty canonicals'],
+        'canonical-redirect' => ['canonical', 'Canonicals don’t redirect'],
+        'canonical-home' => ['canonical', 'Inner pages point to themselves'],
+        'canonical-missing' => ['canonical', 'Every page has a canonical'],
+        'canonical-relative' => ['canonical', 'Canonicals are full addresses'],
+        'robots-all' => ['index', 'robots.txt lets Google in'],
+        'robots-page' => ['index', 'No page is blocked by robots.txt'],
+        'noindex' => ['index', 'No page asks to stay out of Google'],
+        'robots-missing' => ['index', 'There is a robots.txt'],
+        'sitemap-missing' => ['index', 'There is a sitemap'],
+        'sitemap-elsewhere' => ['index', 'robots.txt names this site’s sitemap'],
+        'sitemap-problem' => ['index', 'Every sitemap can be read'],
+        'sitemap-unnamed' => ['index', 'robots.txt names the sitemap'],
+        'sitemap-bad' => ['index', 'The sitemap lists working pages'],
+        'sitemap-absent' => ['index', 'Every page is in the sitemap'],
+        'data-broken' => ['index', 'Structured data can be read'],
+        'http-only' => ['speed', 'The site has HTTPS'],
+        'http-open' => ['speed', 'http:// goes to https://'],
+        'mixed' => ['speed', 'Everything loads over HTTPS'],
+        'slow' => ['speed', 'The server answers quickly'],
+        'not-compressed' => ['speed', 'Pages are sent compressed'],
+        'blocking' => ['speed', 'Scripts don’t hold the page back'],
+        'image-heavy' => ['speed', 'No heavy images'],
+        'html-heavy' => ['speed', 'No oversized pages'],
+        'viewport-missing' => ['access', 'Set up for phones'],
+        'zoom-off' => ['access', 'Visitors can zoom'],
+        'lang-missing' => ['access', 'The language is set'],
+        'link-unnamed' => ['access', 'Every link has words'],
+        'field-unnamed' => ['access', 'Every form field has a label'],
+        'button-unnamed' => ['access', 'Every button has words'],
+        'same-id' => ['access', 'Every id is used once'],
+    ];
+
     /** @var list<array<string, mixed>> */
     private array $issues = [];
 
@@ -30,6 +91,22 @@ final class Checks
         return $this->issues;
     }
 
+    /**
+     * The checks that found nothing. Ones that could not be made, such as reading a sitemap that isn’t there, are left out.
+     * @return list<array{id: string, group: string, title: string}>
+     */
+    public function passed(): array
+    {
+        $failed = array_column($this->issues, 'id');
+        $skip = $this->site->sitemap->files ? [] : ['sitemap-bad', 'sitemap-absent', 'sitemap-unnamed', 'sitemap-problem'];
+        if ($this->site->secureStart === null) $skip[] = 'http-open';
+        $passed = [];
+        foreach (self::ALL as $id => [$group, $title]) {
+            if (!in_array($id, $failed, true) && !in_array($id, $skip, true)) $passed[] = ['id' => $id, 'group' => $group, 'title' => $title];
+        }
+        return $passed;
+    }
+
     /** @param list<array{url: string, found?: string}> $places */
     private function add(string $id, string $group, string $level, string $title, string $why, string $fix, array $places, bool $wholeSite = false): void
     {
@@ -37,7 +114,8 @@ final class Checks
         $urls = array_unique(array_column($places, 'url'));
         $this->issues[] = [
             'id' => $id, 'group' => $group, 'level' => $level, 'title' => $title, 'why' => $why, 'fix' => $fix,
-            'pages' => $wholeSite ? count($this->site->pages) : count($urls), 'places' => array_slice($places, 0, 100), 'more' => max(0, count($places) - 100),
+            'pages' => $wholeSite ? count($this->site->pages) : count($urls), 'places' => array_slice($places, 0, 400), 'more' => max(0, count($places) - 400),
+            'code' => Fixes::for($id, $this->site, $places),
             'site' => $wholeSite || in_array($id, ['robots-missing', 'sitemap-unnamed'], true), // about the site, not about a page
         ];
     }

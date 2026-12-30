@@ -47,8 +47,9 @@ final class Audit
         $this->testLinks($site);
 
         $this->step('Checking what was found');
-        $issues = (new Checks($site))->run();
-        return Report::make($site, $issues, (int) round(microtime(true) - $began));
+        $checks = new Checks($site);
+        $issues = $checks->run();
+        return Report::make($site, $issues, $checks->passed(), (int) round(microtime(true) - $began));
     }
 
     private function readPages(Site $site, Response $first, int $limit): void
