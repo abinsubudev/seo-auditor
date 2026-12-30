@@ -1,0 +1,71 @@
+# SEO Auditor
+
+Type a web address and it reads the pages, tests every link and shows what to fix first. PHP and plain JavaScript, with no packages to install.
+
+Demo with a finished report: https://abinsubudev.github.io/seo-auditor/
+
+I built it after working on a finished website that had no pages in Google at all. Every page had a canonical tag that still pointed to an old address, so Google was being told the real site was somewhere else. Nothing on the screen looked wrong. This tool puts that kind of problem at the top.
+
+## The iceberg
+
+The report is drawn as an iceberg. Titles, headings and images are above the water, because visitors see them. Canonicals, indexing, links, speed and accessibility are below, where search engines look. Healthy ice stays clean. As problems add up it turns blue, then grey, and cracks. Click a part to see its problems.
+
+The ice, the sky and the water are not photos. They are drawn by shaders in `art/`, and `art/render.py` turns them into pictures.
+
+## What it checks
+
+- **Titles and descriptions**: missing, repeated, cut off in Google, or saying nothing ("Home")
+- **Headings**: no h1, empty headings, skipped levels
+- **Images**: missing alt text, broken files, no width and height
+- **Links**: broken links inside and outside the site, redirects, links to localhost, social icons with no profile
+- **Canonicals**: wrong domain, broken page, more than one, all pointing to the home page
+- **Indexing**: robots.txt, noindex, sitemap errors, a sitemap that belongs to another site, broken structured data
+- **Speed and security**: slow server, no compression, heavy images, blocking scripts, http
+- **Accessibility**: no viewport, zoom turned off, fields, links and buttons without names
+- **Lighthouse**: Google's own test for any page, as a phone or a computer
+
+Every problem says why it matters, how to fix it, and exactly where it is.
+
+## Run it
+
+You need PHP 8.1 or newer with curl, dom and mbstring. XAMPP has all of them.
+
+```
+php -S localhost:8000 -t public
+```
+
+Then open http://localhost:8000. With XAMPP, put the folder in `htdocs` and open `http://localhost/seo-auditor/public/`.
+
+From the command line, which ends with 1 when there are errors, so it can stop a deployment:
+
+```
+php bin/audit.php example.com --pages=20
+```
+
+Settings are in `config.php`. Everything except Lighthouse works straight away. For Lighthouse, add a free [PageSpeed Insights key](https://developers.google.com/speed/docs/insights/v5/get-started), or give the path to the `lighthouse` command to run it on your own computer.
+
+## How the score works
+
+Each part starts at 100. An error takes away up to 60, a warning up to 25 and a tip up to 6, depending on how many pages have it. The parts are then averaged, with titles, canonicals and indexing counting the most. If something keeps the whole site out of Google, the score can't go above 35, however good the rest is.
+
+## Opening addresses safely
+
+A tool that opens any address people type can be used to reach private machines. `src/Guard.php` looks up every host first, refuses private addresses, and ties the request to the address it checked. Every redirect goes through the same check. Set `allow_local` to `true` in `config.php` only on your own computer, to test a site before it goes live.
+
+The crawler follows robots.txt, opens five addresses at a time and reads 50 pages at most.
+
+## Tests
+
+```
+php tests/run.php
+```
+
+They start two small websites. One is clean and must come back with no problems and 100 points. The other has 29 known mistakes, and the report must list exactly those.
+
+## Good to know
+
+- It reads the HTML the server sends. Pages that are built in the browser by JavaScript will look empty.
+- Some sites turn robots away. Their links are left out instead of being called broken.
+- The score is mine, not Google's. The Lighthouse numbers are Google's.
+
+Fonts are Marcellus, Figtree and JetBrains Mono, under the SIL Open Font License (`public/fonts/OFL.txt`).

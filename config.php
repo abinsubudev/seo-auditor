@@ -1,0 +1,28 @@
+<?php
+
+return [
+    // Pages read in one audit. More pages take longer.
+    'max_pages' => 50,
+
+    // Links and images checked in one audit.
+    'max_links' => 200,
+
+    // Requests at the same time. Keep it low: the site being checked has other visitors.
+    'at_once' => 5,
+
+    // Seconds to wait for one page.
+    'timeout' => 15,
+
+    // true lets the tool open localhost and private addresses, so you can check a site
+    // before it goes live. Keep it false on a public server, or strangers can use
+    // the tool to look around your network.
+    'allow_local' => false,
+
+    // Lighthouse runs through Google's PageSpeed Insights, which needs a free key:
+    // https://developers.google.com/speed/docs/insights/v5/get-started
+    'pagespeed_key' => getenv('PAGESPEED_KEY') ?: '',
+
+    // Path to the lighthouse command, if you have it (npm install -g lighthouse).
+    // With it, Lighthouse runs on this computer and can also test local sites.
+    'lighthouse' => getenv('LIGHTHOUSE_PATH') ?: '',
+];
