@@ -108,6 +108,7 @@ export function lighthouse(report, demo, ask) {
         run.textContent = state === 'running' ? 'Running…' : found() ? 'Run again' : 'Run Lighthouse';
         if (state === 'running') result.replaceChildren(waiting());
         else if (state?.kind === 'setup') result.replaceChildren(setup(state.message, (key) => { store.key = key; start(); }));
+        else if (state?.kind === 'away') result.replaceChildren(el('p.light-start', null, state.message), el('a.btn-line.light-away', { href: `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(page)}`, target: '_blank', rel: 'noreferrer' }, 'Test it on PageSpeed Insights', icon('out')));
         else if (state) result.replaceChildren(el('p.light-problem', null, state.message));
         else if (found()) result.replaceChildren(outcome(found().result, found().before, demo));
         else result.replaceChildren(el('p.light-start', null, 'Lighthouse is Google’s own test. It loads one page the way a visitor does and measures how it feels.'));
