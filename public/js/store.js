@@ -1,4 +1,4 @@
-// What this browser remembers: the last few reports, what was marked as done, and the theme.
+// What this browser remembers: the last few reports and Lighthouse runs, what was marked as done, and the theme.
 const KEY = 'seo-auditor';
 const MOST = 6;
 
@@ -9,7 +9,7 @@ const read = () => {
         return {};
     }
 };
-let data = { reports: [], history: {}, done: {}, dark: false, ...read() };
+let data = { reports: [], history: {}, done: {}, light: [], key: '', dark: false, ...read() };
 
 function write() {
     // when the space runs out, the oldest report goes first
@@ -18,8 +18,9 @@ function write() {
             localStorage.setItem(KEY, JSON.stringify(data));
             return;
         } catch {
-            if (data.reports.length < 2) return;
-            data.reports.pop();
+            if (data.light.length > 1) data.light.pop();
+            else if (data.reports.length > 1) data.reports.pop();
+            else return;
         }
     }
 }
@@ -28,6 +29,18 @@ export const store = {
     get reports() { return data.reports; },
     get dark() { return data.dark; },
     set dark(dark) { data.dark = dark; write(); },
+
+    /** The key for PageSpeed Insights, if the visitor typed one. */
+    get key() { return data.key; },
+    set key(key) { data.key = key; write(); },
+
+    /** The last run of a page, with the scores of the run before it. */
+    light: (url, phone) => data.light.find((one) => one.url === url && one.result.phone === phone) ?? null,
+    addLight(url, phone, result) {
+        const last = this.light(url, phone);
+        data.light = [{ url, result, before: last?.result.scores.map((one) => one.score) ?? null }, ...data.light.filter((one) => one !== last)].slice(0, MOST);
+        write();
+    },
 
     /** Keeps the report and answers with the one before it, for the comparison. */
     add(report) {
@@ -43,6 +56,7 @@ export const store = {
         data.reports = data.reports.filter((one) => one.host !== host);
         delete data.history[host];
         delete data.done[host];
+        data.light = data.light.filter((one) => new URL(one.url).host !== host);
         write();
     },
     history: (host) => data.history[host] ?? [],
