@@ -8,17 +8,20 @@ $host = $_SERVER['HTTP_HOST'];
 $root = "http://$host";
 $good = str_ends_with($host, ':8191');
 
+const STYLE = '<style>body{margin:0;background:#FBF6EE;color:#3A2214;font:17px/1.6 Georgia,serif}nav{padding:14px 18px;background:#7B2D16}nav a{margin-right:12px;color:#FFE9C9;font-family:sans-serif;font-size:15px}h1,h2,h4,p,form,body>a{margin:14px 18px}h1,h2{font-size:34px;line-height:1.15}img{display:block;width:100%;height:auto}body>a{display:inline-block;color:#7B2D16}</style>';
+
 function page(string $head, string $body, string $lang = 'en'): void
 {
     header('Content-Type: text/html; charset=utf-8');
     $viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">';
-    echo "<!DOCTYPE html><html" . ($lang ? " lang=\"$lang\"" : '') . "><head><meta charset=\"utf-8\">" . (str_contains($head, 'viewport') ? '' : $viewport) . "$head</head><body>$body</body></html>";
+    echo "<!DOCTYPE html><html" . ($lang ? " lang=\"$lang\"" : '') . "><head><meta charset=\"utf-8\">" . (str_contains($head, 'viewport') ? '' : $viewport) . STYLE . "$head</head><body>$body</body></html>";
 }
 function image(int $bytes): void
 {
     header('Content-Type: image/jpeg');
     header("Content-Length: $bytes");
-    if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') echo str_repeat('x', $bytes);
+    // a real picture, made as heavy as the test needs
+    if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') echo str_pad(file_get_contents(__DIR__ . '/spices.jpg'), $bytes, 'x');
 }
 
 if ($good) {
